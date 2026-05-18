@@ -1,0 +1,3387 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Terraform Portal — Telkomsel Cloud</title>
+    <link
+      href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        --red: #ff0025;
+        --red-dim: rgba(255, 0, 37, 0.12);
+        --red-glow: rgba(255, 0, 37, 0.25);
+        --bg: #0a0c12;
+        --bg-2: #0f1118;
+        --panel: #13161f;
+        --panel-2: #191d28;
+        --border: rgba(255, 255, 255, 0.07);
+        --border-2: rgba(255, 255, 255, 0.12);
+        --text-1: #f0f2f7;
+        --text-2: #8892a4;
+        --text-3: #4a5568;
+        --green: #00d68f;
+        --green-dim: rgba(0, 214, 143, 0.12);
+        --amber: #f6ad55;
+        --amber-dim: rgba(246, 173, 85, 0.12);
+        --blue: #60a5fa;
+        --blue-dim: rgba(96, 165, 250, 0.12);
+        --pink: #f06292;
+        --pink-dim: rgba(240, 98, 146, 0.13);
+        --pink-glow: rgba(240, 98, 146, 0.28);
+        --mono: "IBM Plex Mono", monospace;
+        --sans: "DM Sans", sans-serif;
+        --r-sm: 6px;
+        --r: 10px;
+        --r-lg: 16px;
+      }
+
+      *,
+      *::before,
+      *::after {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+
+      body {
+        background: var(--bg);
+        color: var(--text-1);
+        font-family: var(--sans);
+        font-size: 14px;
+        min-height: 100vh;
+        display: flex;
+        flex-direction: column;
+        -webkit-font-smoothing: antialiased;
+        overflow-x: hidden;
+      }
+
+      /* ── GRID LAYOUT ── */
+      .app-shell {
+        display: grid;
+        grid-template-columns: 220px 1fr;
+        grid-template-rows: 56px 1fr;
+        min-height: 100vh;
+      }
+
+      /* ── TOPBAR ── */
+      .topbar {
+        grid-column: 1 / -1;
+        background: var(--panel);
+        border-bottom: 1px solid var(--border);
+        display: flex;
+        align-items: center;
+        padding: 0 24px;
+        gap: 16px;
+        position: sticky;
+        top: 0;
+        z-index: 200;
+      }
+      .brand {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        text-decoration: none;
+      }
+      .brand-mark {
+        width: 30px;
+        height: 30px;
+        background: linear-gradient(135deg, var(--red) 0%, #e91e8c 100%);
+        border-radius: 7px;
+        display: grid;
+        place-items: center;
+        box-shadow:
+          0 0 16px var(--red-glow),
+          0 0 28px var(--pink-glow);
+        flex-shrink: 0;
+      }
+      .brand-mark svg {
+        width: 17px;
+        height: 17px;
+      }
+      .brand-text {
+        font-size: 14px;
+        font-weight: 700;
+        color: var(--text-1);
+        letter-spacing: -0.3px;
+      }
+      .brand-text em {
+        color: var(--red);
+        font-style: normal;
+      }
+      .topbar-sep {
+        width: 1px;
+        height: 18px;
+        background: var(--border-2);
+      }
+      .topbar-label {
+        font-size: 11px;
+        color: var(--pink);
+        font-weight: 600;
+        letter-spacing: 0.5px;
+        opacity: 0.75;
+      }
+
+      .conn-pill {
+        margin-left: auto;
+        display: flex;
+        align-items: center;
+        gap: 7px;
+        padding: 5px 12px;
+        border-radius: 20px;
+        border: 1px solid var(--border-2);
+        background: var(--bg-2);
+        font-size: 11px;
+        font-weight: 600;
+        font-family: var(--mono);
+        color: var(--text-3);
+        transition: all 0.3s;
+        cursor: pointer;
+      }
+      .conn-pill .dot {
+        width: 6px;
+        height: 6px;
+        border-radius: 50%;
+        background: var(--text-3);
+        transition: all 0.3s;
+      }
+      .conn-pill.live {
+        border-color: rgba(0, 214, 143, 0.3);
+        color: var(--green);
+      }
+      .conn-pill.live .dot {
+        background: var(--green);
+        box-shadow: 0 0 8px var(--green);
+        animation: blink 2s ease infinite;
+      }
+      @keyframes blink {
+        0%,
+        100% {
+          opacity: 1;
+        }
+        50% {
+          opacity: 0.4;
+        }
+      }
+
+      /* ── SIDEBAR ── */
+      .sidebar {
+        background: var(--panel);
+        border-right: 1px solid var(--border);
+        padding: 20px 0;
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+        position: sticky;
+        top: 56px;
+        height: calc(100vh - 56px);
+        overflow-y: auto;
+      }
+      .sidebar-section {
+        padding: 6px 14px 4px;
+        font-size: 9px;
+        font-weight: 700;
+        color: var(--text-3);
+        text-transform: uppercase;
+        letter-spacing: 1.5px;
+        margin-top: 6px;
+      }
+      .nav-item {
+        display: flex;
+        align-items: center;
+        gap: 9px;
+        margin: 0 8px;
+        padding: 8px 10px;
+        border-radius: var(--r-sm);
+        font-size: 13px;
+        font-weight: 500;
+        color: var(--text-2);
+        cursor: pointer;
+        transition: all 0.15s;
+        border: 1px solid transparent;
+        text-decoration: none;
+      }
+      .nav-item:hover {
+        color: var(--text-1);
+        background: var(--panel-2);
+      }
+      .nav-item.active {
+        color: var(--red);
+        background: var(--red-dim);
+        border-color: rgba(255, 0, 37, 0.2);
+        font-weight: 600;
+      }
+      .nav-icon {
+        width: 16px;
+        height: 16px;
+        opacity: 0.6;
+        flex-shrink: 0;
+      }
+      .nav-item.active .nav-icon {
+        opacity: 1;
+      }
+      .nav-badge {
+        margin-left: auto;
+        background: linear-gradient(135deg, var(--red), var(--pink));
+        color: white;
+        font-size: 9px;
+        font-weight: 700;
+        padding: 1px 5px;
+        border-radius: 10px;
+        font-family: var(--mono);
+      }
+
+      /* ── MAIN ── */
+      .main {
+        overflow-y: auto;
+        background: var(--bg);
+      }
+      .page {
+        display: none;
+      }
+      .page.active {
+        display: block;
+      }
+
+      .main-inner {
+        max-width: 840px;
+        margin: 0 auto;
+        padding: 32px 28px 64px;
+      }
+
+      /* ── PAGE HEADER ── */
+      .pg-header {
+        margin-bottom: 28px;
+        animation: fadeUp 0.3s ease both;
+      }
+      .pg-eyebrow {
+        font-size: 10px;
+        font-weight: 600;
+        letter-spacing: 1.5px;
+        color: var(--red);
+        text-transform: uppercase;
+        margin-bottom: 6px;
+        font-family: var(--mono);
+      }
+      .pg-header h1 {
+        font-size: 24px;
+        font-weight: 700;
+        letter-spacing: -0.5px;
+        margin-bottom: 6px;
+      }
+      .pg-header p {
+        font-size: 13px;
+        color: var(--text-2);
+        line-height: 1.6;
+      }
+
+      /* ── STAT STRIP ── */
+      .stat-strip {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 12px;
+        margin-bottom: 24px;
+      }
+      .stat-card {
+        background: var(--panel);
+        border: 1px solid var(--border);
+        border-radius: var(--r);
+        padding: 16px;
+        animation: fadeUp 0.3s ease both;
+      }
+      .stat-label {
+        font-size: 10px;
+        font-weight: 600;
+        color: var(--text-3);
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        margin-bottom: 8px;
+      }
+      .stat-value {
+        font-size: 22px;
+        font-weight: 700;
+        font-family: var(--mono);
+        color: var(--text-1);
+      }
+      .stat-sub {
+        font-size: 11px;
+        color: var(--text-2);
+        margin-top: 3px;
+      }
+      .stat-card.green .stat-value {
+        color: var(--green);
+      }
+      .stat-card.red .stat-value {
+        color: var(--red);
+      }
+      .stat-card.amber .stat-value {
+        color: var(--amber);
+      }
+      .stat-card.pink .stat-value {
+        color: var(--pink);
+      }
+      .stat-card.pink {
+        border-color: rgba(240, 98, 146, 0.25);
+      }
+      .stat-card.pink::before {
+        content: "";
+        display: block;
+        height: 2px;
+        background: linear-gradient(90deg, var(--pink), transparent);
+        margin: -16px -16px 14px;
+        border-radius: var(--r) var(--r) 0 0;
+      }
+
+      /* ── CARD ── */
+      .card {
+        background: var(--panel);
+        border: 1px solid var(--border);
+        border-radius: var(--r-lg);
+        margin-bottom: 16px;
+        overflow: hidden;
+        animation: fadeUp 0.3s ease both;
+      }
+      .card-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 14px 20px;
+        border-bottom: 1px solid var(--border);
+      }
+      .card-title {
+        display: flex;
+        align-items: center;
+        gap: 9px;
+        font-size: 13px;
+        font-weight: 600;
+        color: var(--text-1);
+      }
+      .card-icon {
+        width: 28px;
+        height: 28px;
+        border-radius: 7px;
+        display: grid;
+        place-items: center;
+        font-size: 14px;
+        background: var(--panel-2);
+        border: 1px solid var(--border);
+      }
+      .card-body {
+        padding: 20px;
+      }
+      .card-body.no-pad {
+        padding: 0;
+      }
+
+      /* ── URL BAR ── */
+      .url-bar {
+        display: flex;
+        gap: 10px;
+        align-items: center;
+      }
+      .url-bar input {
+        flex: 1;
+        background: var(--bg-2);
+        border: 1px solid var(--border-2);
+        border-radius: var(--r-sm);
+        padding: 9px 14px;
+        font-family: var(--mono);
+        font-size: 12px;
+        color: var(--text-1);
+        outline: none;
+        transition:
+          border-color 0.15s,
+          box-shadow 0.15s;
+      }
+      .url-bar input:focus {
+        border-color: var(--red);
+        box-shadow: 0 0 0 3px var(--red-dim);
+      }
+
+      /* ── ACTIONS ── */
+      .action-row {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 12px;
+      }
+      .action-btn {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 10px;
+        padding: 20px;
+        border-radius: var(--r);
+        border: 1.5px solid var(--border);
+        background: var(--panel-2);
+        cursor: pointer;
+        transition: all 0.2s;
+        text-align: left;
+        position: relative;
+        overflow: hidden;
+        font-family: var(--sans);
+      }
+      .action-btn::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        opacity: 0;
+        transition: opacity 0.2s;
+      }
+      .action-btn:hover {
+        transform: translateY(-2px);
+      }
+      .action-btn:active {
+        transform: translateY(0);
+      }
+
+      .action-btn.plan {
+        --ac: var(--blue);
+        --ac-dim: var(--blue-dim);
+      }
+      .action-btn.apply {
+        --ac: var(--green);
+        --ac-dim: var(--green-dim);
+      }
+      .action-btn.destroy {
+        --ac: var(--red);
+        --ac-dim: var(--red-dim);
+      }
+
+      .action-btn:hover {
+        border-color: var(--ac);
+        background: var(--ac-dim);
+      }
+      .action-btn:hover::after {
+        opacity: 1;
+        background: linear-gradient(135deg, var(--ac-dim), transparent);
+      }
+
+      .ac-icon {
+        width: 38px;
+        height: 38px;
+        border-radius: 10px;
+        border: 1.5px solid var(--border);
+        display: grid;
+        place-items: center;
+        font-size: 18px;
+        background: var(--panel);
+        transition: all 0.2s;
+        position: relative;
+        z-index: 1;
+      }
+      .action-btn:hover .ac-icon {
+        border-color: var(--ac);
+        background: var(--ac-dim);
+      }
+      .ac-name {
+        font-size: 14px;
+        font-weight: 700;
+        color: var(--text-1);
+        position: relative;
+        z-index: 1;
+        transition: color 0.2s;
+      }
+      .action-btn:hover .ac-name {
+        color: var(--ac);
+      }
+      .ac-desc {
+        font-size: 11px;
+        color: var(--text-3);
+        line-height: 1.5;
+        position: relative;
+        z-index: 1;
+        transition: color 0.2s;
+      }
+      .action-btn:hover .ac-desc {
+        color: var(--text-2);
+      }
+      .ac-arrow {
+        position: absolute;
+        right: 16px;
+        top: 50%;
+        transform: translateY(-50%);
+        font-size: 16px;
+        color: var(--text-3);
+        opacity: 0;
+        transition: all 0.2s;
+        z-index: 1;
+      }
+      .action-btn:hover .ac-arrow {
+        opacity: 1;
+        color: var(--ac);
+        transform: translateY(-50%) translateX(2px);
+      }
+
+      /* ── TERMINAL ── */
+      .terminal {
+        background: #080a0f;
+        border-radius: var(--r-sm);
+        font-family: var(--mono);
+        font-size: 11.5px;
+        line-height: 1.8;
+        overflow: hidden;
+        border: 1px solid rgba(255, 255, 255, 0.05);
+      }
+      .terminal-bar {
+        background: #111318;
+        padding: 8px 14px;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+      }
+      .t-dot {
+        width: 10px;
+        height: 10px;
+        border-radius: 50%;
+      }
+      .t-dot.red {
+        background: #ff5f56;
+      }
+      .t-dot.yel {
+        background: #ffbd2e;
+      }
+      .t-dot.grn {
+        background: #27c93f;
+      }
+      .t-title {
+        margin-left: 8px;
+        font-size: 11px;
+        color: var(--text-3);
+      }
+      .terminal-body {
+        padding: 14px 18px;
+        min-height: 180px;
+        max-height: 300px;
+        overflow-y: auto;
+        color: #6b7280;
+      }
+      .terminal-body::-webkit-scrollbar {
+        width: 3px;
+      }
+      .terminal-body::-webkit-scrollbar-thumb {
+        background: #2d3748;
+        border-radius: 2px;
+      }
+      .log-line {
+        display: block;
+      }
+      .log-prompt {
+        color: var(--red);
+      }
+      .log-info {
+        color: #4a5568;
+      }
+      .log-success {
+        color: var(--green);
+      }
+      .log-error {
+        color: #fc8181;
+      }
+      .log-warn {
+        color: var(--amber);
+      }
+      .log-cmd {
+        color: #cbd5e0;
+      }
+
+      /* ── RUNS LIST ── */
+      .runs-list {
+        display: flex;
+        flex-direction: column;
+      }
+      .run-item {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 13px 20px;
+        border-bottom: 1px solid var(--border);
+        cursor: pointer;
+        transition: background 0.15s;
+      }
+      .run-item:last-child {
+        border-bottom: none;
+      }
+      .run-item:hover {
+        background: var(--panel-2);
+      }
+      .run-indicator {
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        flex-shrink: 0;
+      }
+      .run-indicator.succeeded {
+        background: var(--green);
+        box-shadow: 0 0 8px var(--green);
+      }
+      .run-indicator.failed {
+        background: var(--red);
+        box-shadow: 0 0 8px var(--red);
+      }
+      .run-indicator.inProgress {
+        background: var(--amber);
+        animation: blink 1.5s infinite;
+      }
+      .run-indicator.unknown {
+        background: var(--text-3);
+      }
+      .run-info {
+        flex: 1;
+        min-width: 0;
+      }
+      .run-name {
+        font-family: var(--mono);
+        font-size: 12px;
+        color: var(--text-1);
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+      .run-date {
+        font-size: 11px;
+        color: var(--text-3);
+        margin-top: 2px;
+      }
+      .run-tag {
+        font-family: var(--mono);
+        font-size: 10px;
+        font-weight: 600;
+        padding: 3px 9px;
+        border-radius: 5px;
+        text-transform: uppercase;
+        flex-shrink: 0;
+      }
+      .run-tag.succeeded {
+        background: var(--green-dim);
+        color: var(--green);
+        border: 1px solid rgba(0, 214, 143, 0.2);
+      }
+      .run-tag.failed {
+        background: var(--red-dim);
+        color: var(--red);
+        border: 1px solid rgba(255, 0, 37, 0.2);
+      }
+      .run-tag.inProgress {
+        background: var(--amber-dim);
+        color: var(--amber);
+        border: 1px solid rgba(246, 173, 85, 0.2);
+      }
+      .run-tag.unknown {
+        background: var(--panel-2);
+        color: var(--text-3);
+        border: 1px solid var(--border);
+      }
+      .run-ext {
+        font-size: 13px;
+        color: var(--text-3);
+        transition: color 0.15s;
+      }
+      .run-item:hover .run-ext {
+        color: var(--text-2);
+      }
+
+      .empty-box {
+        text-align: center;
+        padding: 40px;
+        font-size: 12px;
+        color: var(--text-3);
+        font-family: var(--mono);
+      }
+
+      /* ── FORM FIELDS ── */
+      .fields {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 14px;
+      }
+      .fields.cols-3 {
+        grid-template-columns: 1fr 1fr 1fr;
+      }
+      .fields.cols-1 {
+        grid-template-columns: 1fr;
+      }
+      .field-group {
+        margin-bottom: 18px;
+      }
+      .field-group:last-child {
+        margin-bottom: 0;
+      }
+      .group-label {
+        font-size: 10px;
+        font-weight: 700;
+        color: var(--text-3);
+        text-transform: uppercase;
+        letter-spacing: 1.2px;
+        margin-bottom: 12px;
+        padding-bottom: 8px;
+        border-bottom: 1px solid var(--border);
+      }
+
+      .field {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+      }
+      .field label {
+        font-size: 11px;
+        font-weight: 600;
+        color: var(--text-2);
+        text-transform: uppercase;
+        letter-spacing: 0.7px;
+        display: flex;
+        align-items: center;
+        gap: 5px;
+      }
+      .opt-badge {
+        font-size: 9px;
+        background: var(--panel-2);
+        color: var(--text-3);
+        border: 1px solid var(--border);
+        padding: 1px 5px;
+        border-radius: 3px;
+        text-transform: none;
+        letter-spacing: 0;
+        font-weight: 500;
+      }
+      .field input,
+      .field textarea,
+      textarea {
+        background: var(--bg-2);
+        border: 1px solid var(--border-2);
+        border-radius: var(--r-sm);
+        padding: 9px 13px;
+        font-family: var(--mono);
+        font-size: 12px;
+        color: var(--text-1);
+        outline: none;
+        transition:
+          border-color 0.15s,
+          box-shadow 0.15s;
+        width: 100%;
+      }
+      .field input:focus,
+      .field textarea:focus,
+      textarea:focus {
+        border-color: var(--red);
+        box-shadow: 0 0 0 3px var(--red-dim);
+      }
+      .field input::placeholder,
+      textarea::placeholder {
+        color: var(--text-3);
+      }
+      textarea {
+        min-height: 100px;
+        resize: vertical;
+      }
+
+      /* ── TOGGLE FIELD ── */
+      .field.is-toggle {
+        flex-direction: row;
+        align-items: center;
+        justify-content: space-between;
+        background: var(--bg-2);
+        border: 1px solid var(--border);
+        border-radius: var(--r-sm);
+        padding: 10px 13px;
+        gap: 10px;
+      }
+      .field.is-toggle label:first-child {
+        text-transform: none;
+        font-family: var(--sans);
+        font-size: 13px;
+        font-weight: 500;
+        color: var(--text-1);
+        letter-spacing: 0;
+        flex: 1;
+      }
+      .switch {
+        position: relative;
+        display: inline-block;
+        width: 36px;
+        height: 20px;
+        flex-shrink: 0;
+      }
+      .switch input {
+        display: none;
+      }
+      .slider {
+        position: absolute;
+        inset: 0;
+        cursor: pointer;
+        background: var(--panel-2);
+        border: 1px solid var(--border-2);
+        border-radius: 20px;
+        transition: 0.25s;
+      }
+      .slider::before {
+        content: "";
+        position: absolute;
+        width: 14px;
+        height: 14px;
+        left: 2px;
+        bottom: 2px;
+        background: var(--text-3);
+        border-radius: 50%;
+        transition: 0.25s;
+      }
+      input:checked + .slider {
+        background: var(--red);
+        border-color: var(--red);
+      }
+      input:checked + .slider::before {
+        transform: translateX(16px);
+        background: white;
+      }
+
+      /* ── SECTION ACCORDION ── */
+      .section-toggle {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 16px 20px;
+        background: none;
+        border: none;
+        border-bottom: 1px solid var(--border);
+        width: 100%;
+        text-align: left;
+        cursor: pointer;
+        font-family: var(--sans);
+        color: var(--text-1);
+        font-weight: 600;
+        font-size: 13px;
+        transition: background 0.15s;
+      }
+      .section-toggle:hover {
+        background: var(--panel-2);
+      }
+      .section-toggle:last-of-type {
+        border-bottom: none;
+      }
+      .section-toggle .s-icon {
+        font-size: 16px;
+      }
+      .section-toggle .s-chevron {
+        margin-left: auto;
+        color: var(--text-3);
+        transition: transform 0.25s;
+        font-size: 12px;
+      }
+      .section-toggle.open .s-chevron {
+        transform: rotate(180deg);
+      }
+      .section-content {
+        display: none;
+        padding: 20px;
+        border-bottom: 1px solid var(--border);
+        animation: fadeUp 0.2s ease;
+      }
+      .section-content.visible {
+        display: block;
+      }
+      .section-content:last-child {
+        border-bottom: none;
+      }
+
+      /* ── BUTTONS ── */
+      .btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 8px 18px;
+        border-radius: var(--r-sm);
+        font-family: var(--sans);
+        font-size: 13px;
+        font-weight: 600;
+        cursor: pointer;
+        border: none;
+        transition: all 0.15s;
+        white-space: nowrap;
+        text-decoration: none;
+      }
+      .btn-primary {
+        background: var(--red);
+        color: white;
+        box-shadow: 0 0 20px var(--red-glow);
+      }
+      .btn-primary:hover {
+        background: linear-gradient(90deg, #e0001f, #c2185b);
+        box-shadow:
+          0 0 28px var(--red-glow),
+          0 0 16px var(--pink-glow);
+        transform: translateY(-1px);
+      }
+      .btn-primary:active {
+        transform: translateY(0);
+      }
+      .btn-ghost {
+        background: var(--panel-2);
+        border: 1px solid var(--border);
+        color: var(--text-2);
+        font-size: 11px;
+        padding: 6px 12px;
+        font-family: var(--mono);
+        font-weight: 500;
+      }
+      .btn-ghost:hover {
+        border-color: var(--border-2);
+        color: var(--text-1);
+      }
+      .btn-outline {
+        background: transparent;
+        border: 1px solid var(--border-2);
+        color: var(--text-2);
+      }
+      .btn-outline:hover {
+        border-color: var(--red);
+        color: var(--red);
+      }
+
+      .btn-row {
+        display: flex;
+        justify-content: flex-end;
+        gap: 10px;
+        margin-top: 20px;
+        padding-top: 20px;
+        border-top: 1px solid var(--border);
+      }
+
+      /* ── STEP BADGE ── */
+      .step-flow {
+        display: flex;
+        align-items: center;
+        gap: 0;
+        margin-bottom: 28px;
+      }
+      .step {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        flex: 1;
+      }
+      .step-num {
+        width: 28px;
+        height: 28px;
+        border-radius: 50%;
+        background: var(--panel-2);
+        border: 1.5px solid var(--border-2);
+        display: grid;
+        place-items: center;
+        font-family: var(--mono);
+        font-size: 11px;
+        font-weight: 600;
+        color: var(--text-3);
+        flex-shrink: 0;
+        transition: all 0.3s;
+      }
+      .step-num.done {
+        background: var(--green-dim);
+        border-color: var(--green);
+        color: var(--green);
+      }
+      .step-num.active {
+        background: var(--red-dim);
+        border-color: var(--red);
+        color: var(--red);
+        box-shadow: 0 0 12px var(--red-dim);
+      }
+      .step-info {
+        flex: 1;
+      }
+      .step-name {
+        font-size: 12px;
+        font-weight: 600;
+        color: var(--text-2);
+      }
+      .step-name.active {
+        color: var(--text-1);
+      }
+      .step-sub {
+        font-size: 10px;
+        color: var(--text-3);
+      }
+      .step-line {
+        width: 32px;
+        height: 1.5px;
+        background: var(--border-2);
+        margin: 0 6px;
+        flex-shrink: 0;
+      }
+      .step-line.done {
+        background: var(--green);
+      }
+
+      /* ── SPINNER ── */
+      .spinner {
+        display: inline-block;
+        width: 12px;
+        height: 12px;
+        border: 2px solid var(--border-2);
+        border-top-color: var(--red);
+        border-radius: 50%;
+        animation: spin 0.6s linear infinite;
+        vertical-align: middle;
+      }
+      @keyframes spin {
+        to {
+          transform: rotate(360deg);
+        }
+      }
+
+      /* ── TOAST ── */
+      #toast {
+        position: fixed;
+        bottom: 28px;
+        right: 28px;
+        background: var(--panel);
+        border: 1px solid var(--border-2);
+        border-radius: var(--r);
+        padding: 13px 18px;
+        font-family: var(--mono);
+        font-size: 12px;
+        color: var(--text-1);
+        z-index: 9999;
+        transform: translateY(80px) scale(0.96);
+        opacity: 0;
+        transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+        box-shadow: 0 8px 32px rgba(0, 0, 0, 0.5);
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        max-width: 320px;
+      }
+      #toast.show {
+        transform: translateY(0) scale(1);
+        opacity: 1;
+      }
+      #toast.t-success {
+        border-color: rgba(0, 214, 143, 0.3);
+        background: var(--green-dim);
+      }
+      #toast.t-error {
+        border-color: rgba(255, 0, 37, 0.3);
+        background: var(--red-dim);
+      }
+
+      /* ── ANIMATIONS ── */
+      @keyframes fadeUp {
+        from {
+          opacity: 0;
+          transform: translateY(12px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+      .card:nth-child(1) {
+        animation-delay: 0.02s;
+      }
+      .card:nth-child(2) {
+        animation-delay: 0.06s;
+      }
+      .card:nth-child(3) {
+        animation-delay: 0.1s;
+      }
+      .card:nth-child(4) {
+        animation-delay: 0.14s;
+      }
+      .card:nth-child(5) {
+        animation-delay: 0.18s;
+      }
+
+      /* ── HELP TEXT ── */
+      .help {
+        font-size: 11px;
+        color: var(--text-3);
+        margin-top: 2px;
+        font-family: var(--mono);
+      }
+
+      /* ── DIVIDER ── */
+      .divider {
+        height: 1px;
+        background: var(--border);
+        margin: 20px 0;
+      }
+      .field select {
+        width: 100%;
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 10px;
+        padding: 12px 14px;
+        color: var(--text);
+        font-size: 14px;
+      }
+      .security-rule-card{
+        border:1px solid var(--border);
+        border-radius:12px;
+        padding:16px;
+        margin-bottom:16px;
+        background:rgba(255,255,255,0.02);
+      }
+
+      /* ── RESPONSIVE ── */
+      @media (max-width: 700px) {
+        .app-shell {
+          grid-template-columns: 1fr;
+          grid-template-rows: 56px auto 1fr;
+        }
+        .sidebar {
+          display: none;
+        }
+        .fields,
+        .action-row,
+        .stat-strip {
+          grid-template-columns: 1fr;
+        }
+        .fields.cols-3 {
+          grid-template-columns: 1fr;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="app-shell">
+      <!-- TOPBAR -->
+      <header class="topbar">
+        <a class="brand" href="#">
+          <div class="brand-mark">
+            <svg viewBox="0 0 20 20" fill="none">
+              <rect x="2" y="3" width="16" height="3.5" rx="1.5" fill="white" />
+              <rect
+                x="8.25"
+                y="3"
+                width="3.5"
+                height="14"
+                rx="1.5"
+                fill="white"
+              />
+            </svg>
+          </div>
+          <span class="brand-text">Telkomsel <em>Cloud</em></span>
+        </a>
+        <div class="topbar-sep"></div>
+        <span class="topbar-label">Project Anak Magang Devops</span>
+        <div class="conn-pill" id="connPill" onclick="checkHealth()">
+          <div class="dot"></div>
+          <span id="connLabel">Disconnected</span>
+        </div>
+      </header>
+
+      <!-- SIDEBAR -->
+      <nav class="sidebar">
+        <span class="sidebar-section">Overview</span>
+        <a class="nav-item active" onclick="goPage('dashboard')">
+          <svg class="nav-icon" viewBox="0 0 16 16" fill="currentColor">
+            <rect x="1" y="1" width="6" height="6" rx="1.5" />
+            <rect x="9" y="1" width="6" height="6" rx="1.5" />
+            <rect x="1" y="9" width="6" height="6" rx="1.5" />
+            <rect x="9" y="9" width="6" height="6" rx="1.5" />
+          </svg>
+          Dashboard
+        </a>
+        <a class="nav-item" onclick="goPage('deploy')">
+          <svg class="nav-icon" viewBox="0 0 16 16" fill="currentColor">
+            <path d="M8 1L14 4.5V11.5L8 15L2 11.5V4.5L8 1Z" opacity=".3" />
+            <path d="M8 1L14 4.5L8 8L2 4.5L8 1Z" />
+          </svg>
+          Deploy Actions
+        </a>
+        <a class="nav-item" onclick="goPage('runs')">
+          <svg class="nav-icon" viewBox="0 0 16 16" fill="currentColor">
+            <circle
+              cx="8"
+              cy="8"
+              r="6.5"
+              stroke="currentColor"
+              stroke-width="1.5"
+              fill="none"
+            />
+            <path d="M6 5.5L11 8L6 10.5V5.5Z" />
+          </svg>
+          Pipeline Runs
+          <span class="nav-badge" id="runBadge" style="display: none">0</span>
+        </a>
+
+        <span class="sidebar-section" style="color: var(--pink); opacity: 0.8"
+          >Configuration</span
+        >
+        <a class="nav-item" onclick="goPage('vars')">
+          <svg class="nav-icon" viewBox="0 0 16 16" fill="currentColor">
+            <path d="M2 4h12v1.5H2zM2 7.25h8v1.5H2zM2 10.5h5v1.5H2z" />
+          </svg>
+          Variables
+        </a>
+        <a class="nav-item" onclick="goPage('network')">
+          <svg class="nav-icon" viewBox="0 0 16 16" fill="currentColor">
+            <circle cx="8" cy="3" r="2" />
+            <circle cx="3" cy="13" r="2" />
+            <circle cx="13" cy="13" r="2" />
+            <path
+              d="M8 5L3 11M8 5L13 11M3 11h10"
+              stroke="currentColor"
+              stroke-width="1.2"
+              fill="none"
+            />
+          </svg>
+          Network
+        </a>
+        <a class="nav-item" onclick="goPage('compute')">
+          <svg class="nav-icon" viewBox="0 0 16 16" fill="currentColor">
+            <rect
+              x="1"
+              y="3"
+              width="14"
+              height="10"
+              rx="1.5"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.5"
+            />
+            <path d="M5 13v1.5M11 13v1.5" />
+          </svg>
+          Compute & DB
+        </a>
+        <a class="nav-item" onclick="goPage('monitoring')">
+          <svg class="nav-icon" viewBox="0 0 16 16" fill="currentColor">
+            <path
+              d="M1 11L5 7L8 10L11 4L15 8"
+              stroke="currentColor"
+              stroke-width="1.5"
+              fill="none"
+              stroke-linecap="round"
+            />
+          </svg>
+          Monitoring
+        </a>
+        <a class="nav-item" onclick="goPage('advanced')">
+          <svg class="nav-icon" viewBox="0 0 16 16" fill="currentColor">
+            <path
+              d="M6.5 1.5L5 4H2L4.5 6.5L3.5 10L6.5 8L9.5 10L8.5 6.5L11 4H8L6.5 1.5Z"
+              opacity=".4"
+            />
+            <path d="M12 9.5a2.5 2.5 0 100 5 2.5 2.5 0 000-5z" />
+          </svg>
+          Advanced
+        </a>
+      </nav>
+
+      <!-- MAIN CONTENT -->
+      <main class="main">
+        <!-- ══ PAGE: DASHBOARD ══ -->
+        <div id="pg-dashboard" class="page active main-inner">
+          <div class="pg-header">
+            <div class="pg-eyebrow">Overview</div>
+            <h1>Infrastructure Dashboard</h1>
+            <p>
+              Monitor status koneksi, pipeline runs terbaru, dan trigger
+              Terraform actions ke environment Azure Anda.
+            </p>
+          </div>
+
+          <!-- Stat Strip -->
+          <div class="stat-strip">
+            <div class="stat-card">
+              <div class="stat-label">Backend Status</div>
+              <div
+                class="stat-value"
+                id="statStatus"
+                style="font-size: 14px; color: var(--text-3)"
+              >
+                Not Connected
+              </div>
+              <div class="stat-sub" id="statOrg">—</div>
+            </div>
+            <div class="stat-card pink">
+              <div class="stat-label">Last Run Result</div>
+              <div class="stat-value" id="statLastRun">—</div>
+              <div class="stat-sub" id="statLastTime">No runs yet</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-label">Total Runs</div>
+              <div class="stat-value" id="statTotal">0</div>
+              <div class="stat-sub">in this session</div>
+            </div>
+          </div>
+
+          <!-- Connection Card -->
+          <div class="card">
+            <div class="card-head">
+              <div class="card-title">
+                <div class="card-icon">🔌</div>
+                Backend Connection
+              </div>
+            </div>
+            <div class="card-body">
+              <div class="url-bar">
+                <input
+                  type="text"
+                  id="backendUrl"
+                  value="http://localhost:3001"
+                  placeholder="http://your-backend:3001"
+                />
+                <button class="btn btn-primary" onclick="checkHealth()">
+                  <span
+                    id="checkSpinner"
+                    style="display: none"
+                    class="spinner"
+                  ></span>
+                  Check Connection
+                </button>
+              </div>
+              <p class="help" style="margin-top: 8px">
+                Masukkan URL backend service yang meng-handle Terraform commands
+                dan Azure DevOps API.
+              </p>
+            </div>
+          </div>
+
+          <!-- Quick Actions -->
+          <div class="card">
+            <div class="card-head">
+              <div class="card-title">
+                <div class="card-icon">⚡</div>
+                Quick Actions
+              </div>
+              <span style="font-size: 11px; color: var(--text-3)"
+                >Pastikan backend terhubung sebelum trigger</span
+              >
+            </div>
+            <div class="card-body">
+              <div class="action-row">
+                <button class="action-btn plan" onclick="triggerAction('plan')">
+                  <div class="ac-icon">📋</div>
+                  <div>
+                    <div class="ac-name">terraform plan</div>
+                    <div class="ac-desc">
+                      Preview perubahan sebelum di-apply. Aman dijalankan
+                      berulang kali.
+                    </div>
+                  </div>
+                  <div class="ac-arrow">↗</div>
+                </button>
+                <button
+                  class="action-btn apply"
+                  onclick="triggerAction('apply')"
+                >
+                  <div class="ac-icon">🚀</div>
+                  <div>
+                    <div class="ac-name">terraform apply</div>
+                    <div class="ac-desc">
+                      Deploy perubahan infrastructure ke Azure cloud
+                      environment.
+                    </div>
+                  </div>
+                  <div class="ac-arrow">↗</div>
+                </button>
+                <button
+                  class="action-btn destroy"
+                  onclick="triggerAction('destroy')"
+                >
+                  <div class="ac-icon">🗑</div>
+                  <div>
+                    <div class="ac-name">terraform destroy</div>
+                    <div class="ac-desc">
+                      Hapus semua resources. Hati-hati — tindakan ini tidak bisa
+                      dibatalkan!
+                    </div>
+                  </div>
+                  <div class="ac-arrow">↗</div>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Terminal Output -->
+          <div class="card">
+            <div class="card-head">
+              <div class="card-title">
+                <div class="card-icon">💻</div>
+                Output Log
+              </div>
+              <button class="btn-ghost btn" onclick="clearLog()">clear</button>
+            </div>
+            <div class="card-body" style="padding: 16px 20px">
+              <div class="terminal">
+                <div class="terminal-bar">
+                  <div class="t-dot red"></div>
+                  <div class="t-dot yel"></div>
+                  <div class="t-dot grn"></div>
+                  <span class="t-title">terraform — bash</span>
+                </div>
+                <div class="terminal-body" id="logBox">
+                  <span class="log-line log-info"
+                    >▸ Sistem siap. Konfigurasi backend URL lalu check
+                    connection.</span
+                  >
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ══ PAGE: DEPLOY ══ -->
+        <div id="pg-deploy" class="page main-inner">
+          <div class="pg-header">
+            <div class="pg-eyebrow">Deploy Actions</div>
+            <h1>Terraform Actions</h1>
+            <p>
+              Trigger pipeline commands secara langsung. Gunakan
+              <strong>Plan</strong> dulu untuk memeriksa perubahan sebelum
+              Apply.
+            </p>
+          </div>
+
+          <!-- Step indicator -->
+          <div class="step-flow">
+            <div class="step">
+              <div class="step-num done" id="stp1">✓</div>
+              <div class="step-info">
+                <div class="step-name">Connect</div>
+                <div class="step-sub">Backend URL</div>
+              </div>
+            </div>
+            <div class="step-line done"></div>
+            <div class="step">
+              <div class="step-num active" id="stp2">2</div>
+              <div class="step-info">
+                <div class="step-name active">Configure</div>
+                <div class="step-sub">Variables & tfvars</div>
+              </div>
+            </div>
+            <div class="step-line"></div>
+            <div class="step">
+              <div class="step-num" id="stp3">3</div>
+              <div class="step-info">
+                <div class="step-name">Deploy</div>
+                <div class="step-sub">Trigger pipeline</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-head">
+              <div class="card-title">
+                <div class="card-icon">⚡</div>
+                Trigger Command
+              </div>
+            </div>
+            <div class="card-body">
+              <div class="action-row">
+                <button class="action-btn plan" onclick="triggerAction('plan')">
+                  <div class="ac-icon">📋</div>
+                  <div>
+                    <div class="ac-name">Plan</div>
+                    <div class="ac-desc">
+                      Dry run, tidak ada resource yang dibuat atau diubah.
+                    </div>
+                  </div>
+                  <div class="ac-arrow">↗</div>
+                </button>
+                <button
+                  class="action-btn apply"
+                  onclick="triggerAction('apply')"
+                >
+                  <div class="ac-icon">🚀</div>
+                  <div>
+                    <div class="ac-name">Apply</div>
+                    <div class="ac-desc">
+                      Eksekusi perubahan ke Azure. Memerlukan approval.
+                    </div>
+                  </div>
+                  <div class="ac-arrow">↗</div>
+                </button>
+                <button
+                  class="action-btn destroy"
+                  onclick="triggerAction('destroy')"
+                >
+                  <div class="ac-icon">🗑</div>
+                  <div>
+                    <div class="ac-name">Destroy</div>
+                    <div class="ac-desc">
+                      ⚠️ Irreversible — semua resources akan dihapus.
+                    </div>
+                  </div>
+                  <div class="ac-arrow">↗</div>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-head">
+              <div class="card-title">
+                <div class="card-icon">💻</div>
+                Live Output
+              </div>
+              <button class="btn-ghost btn" onclick="clearLog()">clear</button>
+            </div>
+            <div class="card-body" style="padding: 16px 20px">
+              <div class="terminal">
+                <div class="terminal-bar">
+                  <div class="t-dot red"></div>
+                  <div class="t-dot yel"></div>
+                  <div class="t-dot grn"></div>
+                  <span class="t-title">terraform — pipeline output</span>
+                </div>
+                <div class="terminal-body" id="logBox2">
+                  <span class="log-line log-info"
+                    >▸ Waiting for command...</span
+                  >
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ══ PAGE: RUNS ══ -->
+        <div id="pg-runs" class="page main-inner">
+          <div class="pg-header">
+            <div class="pg-eyebrow" style="color: var(--pink)">
+              Pipeline History
+            </div>
+            <h1>Pipeline Runs</h1>
+            <p>Lihat riwayat semua pipeline run beserta statusnya.</p>
+          </div>
+          <div class="card">
+            <div class="card-head">
+              <div class="card-title">
+                <div
+                  class="card-icon"
+                  style="
+                    background: var(--pink-dim);
+                    border-color: rgba(240, 98, 146, 0.25);
+                  "
+                >
+                  🔄
+                </div>
+                Run History
+              </div>
+              <button class="btn btn-ghost" onclick="loadRuns()">
+                ↻ refresh
+              </button>
+            </div>
+            <div class="card-body no-pad">
+              <div id="runsList">
+                <div class="empty-box">
+                  Belum ada data. Tekan refresh setelah koneksi berhasil.
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ══ PAGE: VARIABLES ══ -->
+        <div id="pg-vars" class="page main-inner">
+          <div class="pg-header">
+            <div class="pg-eyebrow">Configuration</div>
+            <h1>Terraform Variables</h1>
+            <p>
+              Isi semua variabel yang diperlukan lalu klik
+              <strong>Generate tfvars</strong> untuk membuat file konfigurasi.
+            </p>
+          </div>
+
+          <!-- General -->
+          <div class="card">
+            <button class="section-toggle open" onclick="toggleSection(this)">
+              <span class="s-icon">⚙️</span> General &amp; Subscription
+              <span class="s-chevron">▼</span>
+            </button>
+            <div class="section-content visible">
+              <div class="fields">
+                <div class="field">
+                  <label>Subscription ID</label>
+                  <input
+                    type="text"
+                    id="subscription_id"
+                    placeholder="xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx"
+                  />
+                </div>
+                <div class="field">
+                  <label>Resource Group Name</label>
+                  <input
+                    type="text"
+                    id="resource_group_name"
+                    placeholder="rg-telkomsel-prod"
+                  />
+                </div>
+                <div class="field">
+                  <label>Location</label>
+                  <input
+                    type="text"
+                    id="location"
+                    placeholder="southeastasia"
+                  />
+                </div>
+                <div class="field">
+                  <label>Tags <span class="opt-badge">JSON map</span></label>
+                  <input
+                    type="text"
+                    id="tags_simple"
+                    placeholder='{"Env":"Prod","Owner":"DevOps"}'
+                  />
+                </div>
+              </div>
+            </div>
+
+            <button class="section-toggle" onclick="toggleSection(this)">
+              <span class="s-icon">🖥️</span> App Service
+              <span class="s-chevron">▼</span>
+            </button>
+            <div class="section-content">
+              <div class="fields" style="margin-bottom: 14px">
+                <div class="field is-toggle">
+                  <label for="create_plan">Create App Service Plan</label>
+                  <label class="switch"
+                    ><input type="checkbox" id="create_plan" /><span
+                      class="slider"
+                    ></span
+                  ></label>
+                </div>
+                <div class="field is-toggle">
+                  <label for="https_only">HTTPS Only</label>
+                  <label class="switch"
+                    ><input type="checkbox" id="https_only" /><span
+                      class="slider"
+                    ></span
+                  ></label>
+                </div>
+              </div>
+              <div class="fields">
+                <div class="field">
+                  <label>Plan Name</label
+                  ><input
+                    type="text"
+                    id="app_service_plan_name"
+                    placeholder="asp-telkomsel-prod"
+                  />
+                </div>
+                <div class="field">
+                  <label>Web App Name</label
+                  ><input
+                    type="text"
+                    id="webapp_name"
+                    placeholder="app-telkomsel-prod"
+                  />
+                </div>
+                <div class="field">
+                  <label>OS Type</label
+                  ><input
+                    type="text"
+                    id="os_type"
+                    placeholder="Linux / Windows"
+                  />
+                </div>
+                <div class="field">
+                  <label>SKU Name</label
+                  ><input
+                    type="text"
+                    id="appservice_sku_name"
+                    placeholder="B1, S1, P1v3..."
+                  />
+                </div>
+                <div class="field">
+                  <label
+                    >Node.js Version
+                    <span class="opt-badge">optional</span></label
+                  ><input type="text" id="node_version" placeholder="18-lts" />
+                </div>
+                <div class="field">
+                  <label
+                    >.NET Version <span class="opt-badge">optional</span></label
+                  ><input type="text" id="dotnet_version" placeholder="v6.0" />
+                </div>
+              </div>
+            </div>
+
+            <button class="section-toggle" onclick="toggleSection(this)">
+              <span class="s-icon">🗄️</span> SQL Database
+              <span class="s-chevron">▼</span>
+            </button>
+
+            <div class="section-content">
+
+              <!-- Enable SQL -->
+              <div class="fields" style="margin-bottom:14px">
+                <div class="field is-toggle">
+                  <label for="enable_sql_server">Enable SQL Server</label>
+
+                  <label class="switch">
+                    <input
+                      type="checkbox"
+                      id="enable_sql_server"
+                      data-optional="true"
+                    />
+                    <span class="slider"></span>
+                  </label>
+                </div>
+              </div>
+
+              <!-- Main SQL Config -->
+              <div class="fields cols-3">
+
+                <div class="field">
+                  <label>SQL Server Name</label>
+                  <input
+                    type="text"
+                    id="sql_server_name"
+                    placeholder="sql-telkomsel-prod"
+                  />
+                </div>
+
+                <div class="field">
+                  <label>Database Name</label>
+                  <input
+                    type="text"
+                    id="database_name"
+                    placeholder="db-telkomsel"
+                  />
+                </div>
+
+                <div class="field">
+                  <label>Admin Login</label>
+                  <input
+                    type="text"
+                    id="admin_login"
+                    placeholder="sqladmin"
+                  />
+                </div>
+
+                <div class="field">
+                  <label>Admin Password</label>
+                  <input
+                    type="password"
+                    id="admin_password"
+                    placeholder="••••••••"
+                  />
+                </div>
+
+                <div class="field">
+                  <label>DB SKU Name</label>
+                  <input
+                    type="text"
+                    id="db_sku_name"
+                    placeholder="GP_S_Gen5_1"
+                  />
+                </div>
+
+                <div class="field">
+                  <label>Max Size (GB)</label>
+                  <input
+                    type="number"
+                    id="max_size_gb"
+                    placeholder="32"
+                  />
+                </div>
+
+                <div class="field">
+                  <label>Collation</label>
+                  <input
+                    type="text"
+                    id="collation"
+                    value="SQL_Latin1_General_CP1_CI_AS"
+                  />
+                </div>
+
+                <div class="field">
+                  <label>Backup Redundancy</label>
+                  <input
+                    type="text"
+                    id="backup_redundancy"
+                    value="LocallyRedundant"
+                  />
+                </div>
+
+                <div class="field">
+                  <label>Connection Policy</label>
+                  <input
+                    type="text"
+                    id="connection_policy"
+                    value="Default"
+                  />
+                </div>
+
+                <div class="field">
+                  <label>TLS Version</label>
+                  <input
+                    type="text"
+                    id="tls_version"
+                    value="1.2"
+                  />
+                </div>
+
+                <div class="field">
+                  <label>End IP (Firewall)</label>
+                  <input
+                    type="text"
+                    id="end_ip"
+                    value="0.0.0.0"
+                  />
+                </div>
+
+              </div>
+
+              <!-- Elastic Pool -->
+              <div style="margin-top:24px">
+                <button class="section-toggle" onclick="toggleSection(this)">
+                  <span class="s-icon">⚡</span> Elastic Pool
+                  <span class="s-chevron">▼</span>
+                </button>
+
+                <div class="section-content">
+
+                  <div class="fields" style="margin-bottom:14px">
+                    <div class="field is-toggle">
+                      <label for="use_elastic_pool">Enable Elastic Pool</label>
+
+                      <label class="switch">
+                        <input
+                          type="checkbox"
+                          id="use_elastic_pool"
+                          data-optional="true"
+                        />
+                        <span class="slider"></span>
+                      </label>
+                    </div>
+                  </div>
+
+                  <div class="fields cols-2">
+                    <div class="field">
+                      <label>Elastic Pool Name</label>
+                      <input
+                        type="text"
+                        id="elastic_pool_name"
+                        placeholder="sql-elastic-pool"
+                      />
+                    </div>
+                  </div>
+
+                </div>
+              </div>
+
+              <!-- Private Endpoint -->
+              <div style="margin-top:24px">
+                <button class="section-toggle" onclick="toggleSection(this)">
+                  <span class="s-icon">🔒</span> Private Endpoint
+                  <span class="s-chevron">▼</span>
+                </button>
+
+                <div class="section-content">
+
+                  <div class="fields" style="margin-bottom:14px">
+                    <div class="field is-toggle">
+                      <label for="enable_private_endpoint">
+                        Enable Private Endpoint
+                      </label>
+
+                      <label class="switch">
+                        <input
+                          type="checkbox"
+                          id="enable_private_endpoint"
+                          data-optional="true"
+                        />
+                        <span class="slider"></span>
+                      </label>
+                    </div>
+                  </div>
+
+                  <div class="fields cols-2">
+
+                    <div class="field">
+                      <label>Private Endpoint Name</label>
+                      <input
+                        type="text"
+                        id="private_endpoint_name"
+                        placeholder="pep-sql-prod"
+                      />
+                    </div>
+
+                    <div class="field">
+                      <label>Private DNS Zone Name</label>
+                      <input
+                        type="text"
+                        id="private_dns_zone_name"
+                        placeholder="privatelink.database.windows.net"
+                      />
+                    </div>
+
+                    <div class="field">
+                      <label>DB Subnet ID</label>
+                      <input
+                        type="text"
+                        id="db_subnet_id"
+                        placeholder="/subscriptions/.../subnets/db-subnet"
+                      />
+                    </div>
+
+                  </div>
+
+                </div>
+              </div>
+
+            </div>
+
+            <div
+              class="btn-row"
+              style="
+                padding: 16px 20px 20px;
+                border-top: 1px solid var(--border);
+              "
+            >
+              <button class="btn btn-outline" onclick="goPage('advanced')">
+                Advanced JSON Config →
+              </button>
+              <button class="btn btn-primary" onclick="saveTfvars()">
+                ⬡ Generate tfvars
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- ══ PAGE: NETWORK ══ -->
+        <div id="pg-network" class="page main-inner">
+          <div class="pg-header">
+            <div class="pg-eyebrow">Configuration</div>
+            <h1>Network Configuration</h1>
+            <p>
+              Konfigurasi Virtual Network, Subnet, Bastion, Firewall, dan Public
+              IP.
+            </p>
+          </div>
+          <div class="card">
+            <button class="section-toggle open" onclick="toggleSection(this)">
+              <span class="s-icon">🌐</span> Virtual Network
+              <span class="s-chevron">▼</span>
+            </button>
+            <div class="section-content visible">
+              <div class="fields">
+                <div class="field">
+                  <label>VNet Name</label
+                  ><input
+                    type="text"
+                    id="vnet_name"
+                    placeholder="vnet-telkomsel-prod"
+                  />
+                </div>
+                <div class="field">
+                  <label>Address Space</label
+                  ><input
+                    type="text"
+                    id="address_space"
+                    placeholder="10.0.0.0/16"
+                  />
+                </div>
+                <div class="field">
+                  <label>Subnet Name</label
+                  ><input
+                    type="text"
+                    id="subnet_name"
+                    placeholder="snet-telkomsel-main"
+                  />
+                </div>
+                <div class="field">
+                  <label>Subnet Prefix</label
+                  ><input
+                    type="text"
+                    id="subnet_prefix"
+                    placeholder="10.0.1.0/24"
+                  />
+                </div>
+                <div class="field">
+                  <label
+                    >DDoS Plan ID <span class="opt-badge">optional</span></label
+                  ><input type="text" id="ddos_plan_id" data-optional="true" />
+                </div>
+              </div>
+            </div>
+
+            <button class="section-toggle" onclick="toggleSection(this)">
+              <span class="s-icon">🛡️</span> NSG
+              <span class="s-chevron">▼</span>
+            </button>
+
+            <div class="section-content">
+
+              <!-- NSG BASIC -->
+              <div class="fields">
+                <div class="field">
+                  <label>NSG Name</label>
+                  <input
+                    type="text"
+                    id="nsg_name"
+                    placeholder="nsg-telkomsel-main"
+                  />
+                </div>
+              </div>
+
+              <div class="divider"></div>
+
+              <!-- SECURITY RULES -->
+              <div class="group-label">
+                Security Rules
+              </div>
+
+              <div id="security-rules-container">
+
+                <!-- DEFAULT RULE -->
+                <div class="security-rule-card">
+
+                  <div class="fields cols-2">
+
+                    <div class="field">
+                      <label>Rule Name</label>
+                      <input
+                        type="text"
+                        class="sr-name"
+                        value="AllowSSH"
+                      />
+                    </div>
+
+                    <div class="field">
+                      <label>Priority</label>
+                      <input
+                        type="number"
+                        class="sr-priority"
+                        value="1001"
+                      />
+                    </div>
+
+                    <div class="field">
+                      <label>Direction</label>
+                      <select class="sr-direction">
+                        <option value="Inbound">Inbound</option>
+                        <option value="Outbound">Outbound</option>
+                      </select>
+                    </div>
+
+                    <div class="field">
+                      <label>Access</label>
+                      <select class="sr-access">
+                        <option value="Allow">Allow</option>
+                        <option value="Deny">Deny</option>
+                      </select>
+                    </div>
+
+                    <div class="field">
+                      <label>Protocol</label>
+                      <select class="sr-protocol">
+                        <option value="Tcp">TCP</option>
+                        <option value="Udp">UDP</option>
+                        <option value="*">*</option>
+                      </select>
+                    </div>
+
+                    <div class="field">
+                      <label>Source Port</label>
+                      <input
+                        type="text"
+                        class="sr-source-port"
+                        value="*"
+                      />
+                    </div>
+
+                    <div class="field">
+                      <label>Destination Port</label>
+                      <input
+                        type="text"
+                        class="sr-destination-port"
+                        value="22"
+                      />
+                    </div>
+
+                    <div class="field">
+                      <label>Source Address Prefix</label>
+                      <input
+                        type="text"
+                        class="sr-source-prefix"
+                        value="*"
+                      />
+                    </div>
+
+                    <div class="field">
+                      <label>Destination Address Prefix</label>
+                      <input
+                        type="text"
+                        class="sr-destination-prefix"
+                        value="*"
+                      />
+                    </div>
+
+                  </div>
+
+                  <div style="margin-top:12px;">
+                    <button
+                      type="button"
+                      class="btn btn-danger"
+                      onclick="removeSecurityRule(this)"
+                    >
+                      Remove Rule
+                    </button>
+                  </div>
+
+                </div>
+
+              </div>
+
+              <!-- ADD BUTTON -->
+              <div style="margin-top:16px;">
+                <button
+                  type="button"
+                  class="btn btn-secondary"
+                  onclick="addSecurityRule()"
+                >
+                  + Add Security Rule
+                </button>
+              </div>
+
+            </div>
+            <button class="section-toggle" onclick="toggleSection(this)">
+              <span class="s-icon">🛡️</span> Security &amp; Access
+              <span class="s-chevron">▼</span>
+            </button>
+
+            <div class="section-content">
+              <div class="fields cols-3">
+
+                <!-- Enable Bastion -->
+                <div class="field is-toggle">
+                  <label for="enable_bastion">Azure Bastion</label>
+                  <label class="switch">
+                    <input
+                      type="checkbox"
+                      id="enable_bastion"
+                      data-optional="true"
+                    />
+                    <span class="slider"></span>
+                  </label>
+                </div>
+
+                <!-- Bastion Name -->
+                <div class="field">
+                  <label for="bastion_name">Bastion Name</label>
+                  <input
+                    type="text"
+                    id="bastion_name"
+                    placeholder="bastion-demo"
+                  />
+                </div>
+
+                <!-- Bastion Subnet -->
+                <div class="field">
+                  <label for="bastion_subnet_prefix">Bastion Subnet Prefix</label>
+                  <input
+                    type="text"
+                    id="bastion_subnet_prefix"
+                    placeholder="10.0.2.0/24"
+                  />
+                </div>
+
+                <!-- Enable Firewall -->
+                <div class="field is-toggle">
+                  <label for="enable_firewall">Azure Firewall</label>
+                  <label class="switch">
+                    <input
+                      type="checkbox"
+                      id="enable_firewall"
+                      data-optional="true"
+                    />
+                    <span class="slider"></span>
+                  </label>
+                </div>
+
+                <!-- Firewall Name -->
+                <div class="field">
+                  <label for="firewall_name">Firewall Name</label>
+                  <input
+                    type="text"
+                    id="firewall_name"
+                    placeholder="fw-demo"
+                  />
+                </div>
+
+                <!-- Firewall Subnet -->
+                <div class="field">
+                  <label for="firewall_subnet_prefix">Firewall Subnet Prefix</label>
+                  <input
+                    type="text"
+                    id="firewall_subnet_prefix"
+                    placeholder="10.0.3.0/24"
+                  />
+                </div>
+
+                <!-- Enable Public IP -->
+                <div class="field is-toggle">
+                  <label for="enable_public_ip">Public IP</label>
+                  <label class="switch">
+                    <input
+                      type="checkbox"
+                      id="enable_public_ip"
+                      data-optional="true"
+                    />
+                    <span class="slider"></span>
+                  </label>
+                </div>
+
+                <!-- Public IP Name -->
+                <div class="field">
+                  <label for="public_ip_name">Public IP Name</label>
+                  <input
+                    type="text"
+                    id="public_ip_name"
+                    placeholder="pip-demo"
+                  />
+                </div>
+
+              </div>
+            </div>
+
+            <div
+              class="btn-row"
+              style="
+                padding: 16px 20px 20px;
+                border-top: 1px solid var(--border);
+              "
+            >
+              <button class="btn btn-primary" onclick="saveTfvars()">
+                ⬡ Generate tfvars
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- ══ PAGE: COMPUTE ══ -->
+        <div id="pg-compute" class="page main-inner">
+          <div class="pg-header">
+            <div class="pg-eyebrow">Configuration</div>
+            <h1>Compute &amp; Database</h1>
+            <p>Konfigurasi Virtual Machine dan SQL Database settings.</p>
+          </div>
+          <div class="card">
+            <button class="section-toggle open" onclick="toggleSection(this)">
+              <span class="s-icon">💻</span> Virtual Machine
+              <span class="s-chevron">▼</span>
+            </button>
+            <div class="section-content visible">
+              <div class="fields">
+                <div class="field">
+                  <label>VM Name</label
+                  ><input
+                    type="text"
+                    id="vm_name"
+                    placeholder="vm-telkomsel-prod"
+                  />
+                </div>
+                <div class="field">
+                  <label>VM Size</label
+                  ><input type="text" id="vm_size" placeholder="Standard_B1s" />
+                </div>
+                <div class="field">
+                  <label>Admin Username</label
+                  ><input
+                    type="text"
+                    id="admin_username"
+                    placeholder="azureuser"
+                  />
+                </div>
+                <div class="field">
+                  <label>VM Admin Password</label
+                  ><input
+                    type="password"
+                    id="vm_admin_password"
+                    placeholder="Password123!"
+                  />
+                </div>
+                <div class="field">
+                  <label>Disk Type</label
+                  ><input
+                    type="text"
+                    id="disk_type"
+                    placeholder="Standard_LRS"
+                  />
+                </div>
+                <div class="field">
+                  <label>VM OS Type</label
+                  ><input type="text" id="vm_os_type" placeholder="Linux" />
+                </div>
+
+                <div class="field">
+                  <label>
+                    Availability Zone
+                    <span class="opt-badge">optional</span>
+                  </label>
+                  <input
+                    type="text"
+                    id="zone"
+                    placeholder="1"
+                    data-optional="true"
+                  />
+                </div> 
+              </div>
+              <div class="fields cols-1" style="margin-top: 14px">
+                <div class="field">
+                  <label
+                    >SSH Public Key
+                    <span class="opt-badge">optional</span></label
+                  ><input
+                    type="text"
+                    id="ssh_public_key"
+                    data-optional="true"
+                    placeholder="ssh-rsa AAAA..."
+                  />
+                </div>
+              </div>
+              <div class="divider"></div>
+              <div class="group-label">VM Image</div>
+              <div class="fields">
+                <div class="field">
+                  <label>Publisher</label
+                  ><input type="text" id="publisher" value="Canonical" />
+                </div>
+                <div class="field">
+                  <label>Offer</label
+                  ><input
+                    type="text"
+                    id="offer"
+                    value="0001-com-ubuntu-server-jammy"
+                  />
+                </div>
+                <div class="field">
+                  <label>SKU</label
+                  ><input type="text" id="sku" value="22_04-lts" />
+                </div>
+                <div class="field">
+                  <label>Version</label
+                  ><input type="text" id="vm_version_image" value="latest" />
+                </div>
+              </div>
+              <div class="divider"></div>
+              <div class="group-label">Auto-Shutdown &amp; Backup</div>
+              <div class="fields">
+                <div class="field is-toggle">
+                  <label for="enable_shutdown">Auto-Shutdown</label>
+                  <label class="switch"
+                    ><input
+                      type="checkbox"
+                      id="enable_shutdown"
+                      data-optional="true" /><span class="slider"></span
+                  ></label>
+                </div>
+                <div class="field">
+                  <label
+                    >Shutdown Time <span class="opt-badge">HHMM</span></label
+                  ><input
+                    type="text"
+                    id="shutdown_time"
+                    placeholder="1900"
+                    data-optional="true"
+                  />
+                  <label>
+                    Shutdown Timezone
+                    <span class="opt-badge">optional</span>
+                  </label>
+                  <input
+                    type="text"
+                    id="shutdown_timezone"
+                    placeholder="SE Asia Standard Time"
+                    data-optional="true"
+                  />
+                </div>
+
+                <!-- Shutdown Notification -->
+                <div class="field is-toggle">
+                  <label for="shutdown_notify">Shutdown Notification</label>
+                  <label class="switch">
+                    <input
+                      type="checkbox"
+                      id="shutdown_notify"
+                      data-optional="true"
+                    />
+                    <span class="slider"></span>
+                  </label>
+                </div>
+
+                <!-- Shutdown Email -->
+                <div class="field">
+                  <label>
+                    Shutdown Email
+                    <span class="opt-badge">optional</span>
+                  </label>
+                  <input
+                    type="email"
+                    id="shutdown_email"
+                    placeholder="admin@example.com"
+                    data-optional="true"
+                  />
+                </div>
+              </div>
+              
+
+              <div class="divider"></div>
+              <div class="group-label">Backup</div>
+              <div class="fields">
+                <div class="field is-toggle">
+                  <label for="enable_backup">VM Backup</label>
+                  <label class="switch"
+                    ><input
+                      type="checkbox"
+                      id="enable_backup"
+                      data-optional="true" /><span class="slider"></span
+                  ></label>
+                </div>
+                <div class="field">
+                  <label
+                    >Retention Days
+                    <span class="opt-badge">optional</span></label
+                  ><input
+                    type="number"
+                    id="backup_retention"
+                    data-optional="true"
+                    placeholder="30"
+                  />
+                </div>
+                <div class="field">
+                  <label>
+                    Recovery Vault Name
+                    <span class="opt-badge">optional</span>
+                  </label>
+                  <input
+                    type="text"
+                    id="vault_name"
+                    placeholder="rsv-demo"
+                    data-optional="true"
+                  />
+                </div>
+
+                <!-- Vault SKU -->
+                <div class="field">
+                  <label>
+                    Vault SKU
+                    <span class="opt-badge">optional</span>
+                  </label>
+                  <input
+                    type="text"
+                    id="vault_sku"
+                    placeholder="Standard"
+                    data-optional="true"
+                  />
+                </div>
+
+                <!-- Backup Policy -->
+                <div class="field">
+                  <label>
+                    Backup Policy Name
+                    <span class="opt-badge">optional</span>
+                  </label>
+                  <input
+                    type="text"
+                    id="backup_policy_name"
+                    placeholder="daily-policy"
+                    data-optional="true"
+                  />
+                </div>
+
+                <!-- Backup Timezone -->
+                <div class="field">
+                  <label>
+                    Backup Timezone
+                    <span class="opt-badge">optional</span>
+                  </label>
+                  <input
+                    type="text"
+                    id="backup_timezone"
+                    placeholder="SE Asia Standard Time"
+                    data-optional="true"
+                  />
+                </div>
+
+                <!-- Backup Time -->
+                <div class="field">
+                  <label>
+                    Backup Time
+                    <span class="opt-badge">optional</span>
+                  </label>
+                  <input
+                    type="text"
+                    id="backup_time"
+                    placeholder="23:00"
+                    data-optional="true"
+                  />
+                </div>                
+              </div>
+
+              <div class="divider"></div>
+              <div class="group-label">Spot Instance & Trusted Launch</div>
+
+              <div class="fields cols-2">
+
+                <!-- Enable Spot -->
+                <div class="field is-toggle">
+                  <label for="enable_spot">
+                    Enable Spot Instance
+                  </label>
+
+                  <label class="switch">
+                    <input
+                      type="checkbox"
+                      id="enable_spot"
+                    />
+                    <span class="slider"></span>
+                  </label>
+                </div>
+
+                <!-- Eviction Policy -->
+                <div class="field">
+                  <label>
+                    Eviction Policy
+                    <span class="opt-badge">optional</span>
+                  </label>
+
+                  <select id="eviction_policy">
+                    <option value="Deallocate">Deallocate</option>
+                    <option value="Delete">Delete</option>
+                  </select>
+                </div>
+
+                <!-- Secure Boot -->
+                <div class="field is-toggle">
+                  <label for="enable_secure_boot">
+                    Secure Boot
+                  </label>
+
+                  <label class="switch">
+                    <input
+                      type="checkbox"
+                      id="enable_secure_boot"
+                    />
+                    <span class="slider"></span>
+                  </label>
+                </div>
+
+                <!-- vTPM -->
+                <div class="field is-toggle">
+                  <label for="enable_vtpm">
+                    Enable vTPM
+                  </label>
+
+                  <label class="switch">
+                    <input
+                      type="checkbox"
+                      id="enable_vtpm"
+                    />
+                    <span class="slider"></span>
+                  </label>
+                </div>
+
+              </div>
+            </div>
+
+            <div
+              class="btn-row"
+              style="
+                padding: 16px 20px 20px;
+                border-top: 1px solid var(--border);
+              "
+            >
+              <button class="btn btn-primary" onclick="saveTfvars()">
+                ⬡ Generate tfvars
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- ══ PAGE: MONITORING ══ -->
+        <div id="pg-monitoring" class="page main-inner">
+          <div class="pg-header">
+            <div class="pg-eyebrow" style="color: var(--pink)">
+              Configuration
+            </div>
+            <h1>Monitoring &amp; Alerts</h1>
+            <p>
+              Konfigurasi Azure Monitor alerts untuk memantau resource kamu
+              secara real-time.
+            </p>
+          </div>
+          <div class="card">
+            <button class="section-toggle open" onclick="toggleSection(this)">
+              <span
+                class="s-icon"
+                style="filter: drop-shadow(0 0 4px var(--pink))"
+                >📊</span
+              >
+              Alert Configuration
+              <span class="s-chevron">▼</span>
+            </button>
+            <div class="section-content visible">
+              <div class="fields">
+                <div class="field">
+                  <label>Resource to Monitor</label
+                  ><input
+                    type="text"
+                    id="resource_to_monitor_name"
+                    placeholder="vm-telkomsel-prod"
+                  />
+                </div>
+                <div class="field">
+                  <label>Resource Group</label
+                  ><input
+                    type="text"
+                    id="resource_group_to_monitor_name"
+                    placeholder="rg-telkomsel-prod"
+                  />
+                </div>
+                <div class="field">
+                  <label>Alert Name</label
+                  ><input
+                    type="text"
+                    id="alert_name"
+                    placeholder="alert-cpu-high"
+                  />
+                </div>
+                <div class="field">
+                  <label>Admin Email</label
+                  ><input
+                    type="text"
+                    id="admin_email"
+                    placeholder="devops@telkomsel.co.id"
+                  />
+                </div>
+                <div class="field">
+                  <label>Severity</label
+                  ><input
+                    type="number"
+                    id="severity"
+                    placeholder="0–4"
+                    min="0"
+                    max="4"
+                  />
+                </div>
+                <div class="field">
+                  <label>Metric Name</label
+                  ><input
+                    type="text"
+                    id="metric_name"
+                    placeholder="Percentage CPU"
+                  />
+                </div>
+                <div class="field">
+                  <label>Aggregation</label
+                  ><input type="text" id="aggregation" placeholder="Average" />
+                </div>
+                <div class="field">
+                  <label>Operator</label
+                  ><input type="text" id="operator" placeholder="GreaterThan" />
+                </div>
+                <div class="field">
+                  <label>Threshold</label
+                  ><input type="number" id="threshold" placeholder="80" />
+                </div>
+                <div class="field">
+                  <label>Frequency</label
+                  ><input type="text" id="frequency" value="PT1M" />
+                </div>
+                <div class="field">
+                  <label>Window Size</label
+                  ><input type="text" id="window_size" value="PT5M" />
+                </div>
+                <div class="field">
+                  <label>Metric Namespace</label>
+                  <input
+                    type="text"
+                    id="metric_namespace"
+                    placeholder="Microsoft.Compute/virtualMachines"
+                  />
+                </div>
+              </div>
+            </div>
+            <div
+              class="btn-row"
+              style="
+                padding: 16px 20px 20px;
+                border-top: 1px solid var(--border);
+              "
+            >
+              <button class="btn btn-primary" onclick="saveTfvars()">
+                ⬡ Generate tfvars
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- ══ PAGE: ADVANCED ══ -->
+        <div id="pg-advanced" class="page main-inner">
+          <div class="pg-header">
+            <div class="pg-eyebrow" style="color: var(--pink)">
+              Configuration
+            </div>
+            <h1>Advanced Configuration</h1>
+            <p>
+              Input JSON untuk konfigurasi lanjutan seperti storage accounts,
+              security rules, dan tags.
+            </p>
+          </div>
+          <div class="card">
+            <div class="card-head">
+              <div class="card-title">
+                <div class="card-icon">{ }</div>
+                JSON Variables
+              </div>
+              <span
+                style="
+                  font-size: 11px;
+                  color: var(--text-3);
+                  font-family: var(--mono);
+                "
+                >valid JSON only</span
+              >
+            </div>
+            <div class="card-body">
+              <div class="fields cols-1" style="gap: 16px">
+                <div class="field">
+                  <label
+                    >Storage Accounts <span class="opt-badge">map</span></label
+                  >
+                  <textarea
+                    id="storage_accounts"
+                    placeholder='{"stg1":{"name":"stgdiag001","tier":"Standard","replication_type":"LRS"}}'
+                  ></textarea>
+                  <p class="help">Map of storage account objects</p>
+                </div>
+                <div class="field">
+                  <label
+                    >Security Rules <span class="opt-badge">array</span></label
+                  >
+                  <textarea
+                    id="security_rules"
+                    placeholder='[{"name":"AllowSSH","priority":1001,"direction":"Inbound","access":"Allow","protocol":"Tcp","source_port_range":"*","destination_port_range":"22","source_address_prefix":"*","destination_address_prefix":"*"}]'
+                  ></textarea>
+                  <p class="help">Array of NSG security rule objects</p>
+                </div>
+                <div class="field">
+                  <label>Tags <span class="opt-badge">map</span></label>
+                  <textarea
+                    id="tags"
+                    placeholder='{"Environment":"Production","ManagedBy":"Terraform","Team":"CloudOps"}'
+                  ></textarea>
+                  <p class="help">Key-value tag map untuk semua resources</p>
+                </div>
+              </div>
+              <div class="btn-row">
+                <button class="btn btn-primary" onclick="saveTfvars()">
+                  ⬡ Generate &amp; Save tfvars
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </main>
+    </div>
+
+    <!-- Toast -->
+    <div id="toast"></div>
+
+    <script>
+      // ── ALL VARIABLE IDs ──
+      const ALL_VARIABLE_IDS = [
+        "subscription_id",
+        "resource_group_name",
+        "location",
+
+        // App Service
+        "create_plan",
+        "app_service_plan_name",
+        "os_type",
+        "appservice_sku_name",
+        "webapp_name",
+        "https_only",
+        "node_version",
+        "dotnet_version",
+
+        // SQL
+        "enable_sql_server",
+        "sql_server_name",
+        "admin_login",
+        "admin_password",
+        "database_name",
+        "max_size_gb",
+        "db_sku_name",
+        "backup_redundancy",
+        "end_ip",
+
+        // TAMBAHAN SQL
+        "collation",
+        "connection_policy",
+        "tls_version",
+        "use_elastic_pool",
+        "elastic_pool_name",
+        "enable_private_endpoint",
+        "private_endpoint_name",
+        "private_dns_zone_name",
+        "db_subnet_id",
+
+        // Network
+        "vnet_name",
+        "address_space",
+        "subnet_name",
+        "subnet_prefix",
+        "ddos_plan_id",
+
+        // Security
+        "enable_bastion",
+        "bastion_name",
+        "bastion_subnet_prefix",
+
+        "enable_firewall",
+        "firewall_name",
+        "firewall_subnet_prefix",
+
+        "enable_public_ip",
+        "public_ip_name",
+
+        // Monitoring
+        "resource_to_monitor_name",
+        "resource_group_to_monitor_name",
+        "alert_name",
+        "admin_email",
+        "frequency",
+        "window_size",
+        "severity",
+        "metric_name",
+        "metric_namespace",
+        "aggregation",
+        "operator",
+        "threshold",
+
+        // Advanced
+        "storage_accounts",
+        "nsg_name",
+        "security_rules",
+
+        // VM
+        "vm_name",
+        "vm_size",
+        "admin_username",
+        "vm_admin_password",
+        "vm_os_type",
+        "ssh_public_key",
+
+        // VM Image
+        "publisher",
+        "offer",
+        "sku",
+        "vm_version_image",
+        "disk_type",
+
+        // VM Features
+        "zone",
+
+        "enable_shutdown",
+        "shutdown_time",
+        "shutdown_timezone",
+        "shutdown_notify",
+        "shutdown_email",
+
+        "enable_backup",
+        "backup_retention",
+        "vault_name",
+        "vault_sku",
+        "backup_policy_name",
+        "backup_timezone",
+        "backup_time",
+
+        // Spot & Trusted Launch
+        "enable_spot",
+        "eviction_policy",
+        "enable_secure_boot",
+        "enable_vtpm",
+
+        // Tags
+        "tags",
+        "tags_simple",
+      ];
+
+      function getBackendUrl() {
+        return (
+          document.getElementById("backendUrl").value || "http://localhost:3001"
+        ).replace(/\/$/, "");
+      }
+
+      // ── LOG ──
+      function log(msg, type = "") {
+        const boxes = ["logBox", "logBox2"];
+        const time = new Date().toLocaleTimeString("id-ID");
+        boxes.forEach((id) => {
+          const box = document.getElementById(id);
+          if (!box) return;
+          const br = document.createElement("br");
+          const line = document.createElement("span");
+          line.className = `log-line${type ? " log-" + type : ""}`;
+          line.textContent = `[${time}] ${msg}`;
+          box.appendChild(br);
+          box.appendChild(line);
+          box.scrollTop = box.scrollHeight;
+        });
+      }
+
+      function clearLog() {
+        ["logBox", "logBox2"].forEach((id) => {
+          const el = document.getElementById(id);
+          if (el)
+            el.innerHTML =
+              '<span class="log-line log-info">▸ Log cleared.</span>';
+        });
+      }
+
+      // ── TOAST ──
+      function showToast(msg, type = "") {
+        const t = document.getElementById("toast");
+        t.innerHTML =
+          (type === "success" ? "✓ " : type === "error" ? "✗ " : "ℹ ") + msg;
+        t.className = `show${type ? " t-" + type : ""}`;
+        setTimeout(() => {
+          t.className = "";
+        }, 3200);
+      }
+
+      // ── CONNECTION ──
+      function setConnected(ok, label, sub = "") {
+        const pill = document.getElementById("connPill");
+        const lbl = document.getElementById("connLabel");
+        pill.className = ok ? "conn-pill live" : "conn-pill";
+        lbl.textContent = label;
+        if (sub) {
+          document.getElementById("statStatus").textContent = ok
+            ? "Connected"
+            : "Offline";
+          document.getElementById("statOrg").textContent = sub;
+          if (ok)
+            document.getElementById("statStatus").style.color = "var(--green)";
+          else document.getElementById("statStatus").style.color = "var(--red)";
+        }
+      }
+
+      async function checkHealth() {
+        const url = getBackendUrl();
+        const sp = document.getElementById("checkSpinner");
+        if (sp) sp.style.display = "inline-block";
+        setConnected(false, "Connecting...");
+        log(`Connecting to ${url}...`, "info");
+        try {
+          const res = await fetch(`${url}/health`);
+          const data = await res.json();
+          setConnected(true, "Connected", `${data.org} / ${data.project}`);
+          log(
+            `✓ Connected — Org: ${data.org} | Project: ${data.project}`,
+            "success",
+          );
+          showToast("Backend connected", "success");
+          loadRuns();
+        } catch (err) {
+          setConnected(false, "Disconnected", "—");
+          log(`✗ Connection failed: ${err.message}`, "error");
+          showToast("Connection failed", "error");
+        } finally {
+          if (sp) sp.style.display = "none";
+        }
+      }
+
+      // ── TRIGGER ──
+      async function triggerAction(action) {
+        const url = getBackendUrl();
+        const labels = {
+          plan: "📋 plan",
+          apply: "🚀 apply",
+          destroy: "🗑 destroy",
+        };
+
+        if (action === "destroy") {
+          if (
+            !confirm(
+              "⚠️ DESTROY akan menghapus SEMUA resources yang dikelola Terraform.\n\nTindakan ini TIDAK bisa dibatalkan!\n\nKamu yakin mau lanjut?",
+            )
+          ) {
+            log("→ Destroy dibatalkan.", "warn");
+            return;
+          }
+        }
+
+        log(`▶ Triggering terraform ${action}...`, "warn");
+        try {
+          const res = await fetch(`${url}/api/trigger`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ action }),
+          });
+          const data = await res.json();
+          if (!res.ok) throw new Error(data.error || "Unknown error");
+
+          log(`✓ Pipeline triggered! Run ID: ${data.runId}`, "success");
+          log(`  Name: ${data.runName}`, "success");
+          log(`  State: ${data.state}`, "info");
+          if (data.webUrl) log(`  URL: ${data.webUrl}`, "info");
+          showToast(`terraform ${action} triggered!`, "success");
+
+          // Update stat
+          const total = document.getElementById("statTotal");
+          if (total) total.textContent = (parseInt(total.textContent) || 0) + 1;
+
+          pollRunStatus(data.runId);
+          setTimeout(loadRuns, 2000);
+        } catch (err) {
+          log(`✗ ${err.message}`, "error");
+          showToast(err.message, "error");
+        }
+      }
+
+      // ── POLL ──
+      async function pollRunStatus(runId) {
+        const url = getBackendUrl();
+        let count = 0;
+        const poll = async () => {
+          if (count++ >= 30) {
+            log("ℹ Polling stopped after 30 attempts.", "info");
+            return;
+          }
+          try {
+            const res = await fetch(`${url}/api/runs/${runId}`);
+            const data = await res.json();
+            if (data.state === "completed") {
+              const ok = data.result === "succeeded";
+              log(
+                `${ok ? "✓" : "✗"} Run #${runId}: ${data.result}`,
+                ok ? "success" : "error",
+              );
+              document.getElementById("statLastRun").textContent =
+                data.result || "—";
+              document.getElementById("statLastRun").style.color = ok
+                ? "var(--green)"
+                : "var(--red)";
+              document.getElementById("statLastTime").textContent =
+                new Date().toLocaleString("id-ID");
+              loadRuns();
+            } else {
+              log(`⟳ Run #${runId}: ${data.state}...`, "info");
+              setTimeout(poll, 5000);
+            }
+          } catch (err) {
+            log(`⚠ Polling: ${err.message}`, "warn");
+          }
+        };
+        setTimeout(poll, 3000);
+      }
+
+      // ── RUNS ──
+      async function loadRuns() {
+        const url = getBackendUrl();
+        const list = document.getElementById("runsList");
+        if (!list) return;
+        list.innerHTML =
+          '<div class="empty-box"><span class="spinner"></span> Loading runs...</div>';
+        try {
+          const res = await fetch(`${url}/api/runs`);
+          const data = await res.json();
+          if (!data.runs || data.runs.length === 0) {
+            list.innerHTML =
+              '<div class="empty-box">Belum ada pipeline runs.</div>';
+            return;
+          }
+          const badge = document.getElementById("runBadge");
+          if (badge) {
+            badge.style.display = "inline";
+            badge.textContent = data.runs.length;
+          }
+          list.innerHTML = data.runs
+            .map((r) => {
+              const key =
+                r.state === "completed"
+                  ? r.result || "unknown"
+                  : r.state || "unknown";
+              const label =
+                r.state === "inProgress"
+                  ? "running..."
+                  : r.result || r.state || "-";
+              const date = r.createdDate
+                ? new Date(r.createdDate).toLocaleString("id-ID")
+                : "-";
+              return `
+        <div class="run-item" onclick="window.open('${r.url}', '_blank')">
+          <div class="run-indicator ${key}"></div>
+          <div class="run-info">
+            <div class="run-name">${r.name || "Run #" + r.id}</div>
+            <div class="run-date">${date}</div>
+          </div>
+          <div class="run-tag ${key}">${label}</div>
+          <div class="run-ext">↗</div>
+        </div>`;
+            })
+            .join("");
+        } catch (err) {
+          list.innerHTML = `<div class="empty-box" style="color:var(--red)">Error: ${err.message}</div>`;
+        }
+      }
+
+      
+
+      async function saveTfvars() {
+        const url = getBackendUrl();
+        const payload = {};
+
+        log("Collecting variables...", "info");
+
+        // =========================
+        // NORMAL INPUTS
+        // =========================
+        for (const id of ALL_VARIABLE_IDS) {
+          const el = document.getElementById(id);
+
+          if (!el) continue;
+
+          // skip dynamic/manual fields
+          if (id === "security_rules") continue;
+          if (id === "tags") continue;
+
+          // checkbox
+          if (el.type === "checkbox") {
+            payload[id] = el.checked;
+            continue;
+          }
+
+          // empty
+          if (!el.value || !el.value.trim()) continue;
+
+          // number
+          if (el.type === "number") {
+            payload[id] = Number(el.value);
+            continue;
+          }
+
+          // textarea json
+          if (el.tagName === "TEXTAREA") {
+            try {
+              payload[id] = JSON.parse(el.value);
+            } catch (e) {
+              log(`✗ Invalid JSON in '${id}'`, "error");
+              showToast(`Invalid JSON: ${id}`, "error");
+              return;
+            }
+            continue;
+          }
+
+          payload[id] = el.value;
+        }
+
+        // =========================
+        // TAGS
+        // =========================
+        const tagsInput = document.getElementById("tags_simple");
+
+        if (tagsInput && tagsInput.value.trim()) {
+          try {
+            payload.tags = JSON.parse(tagsInput.value);
+          } catch {
+            payload.tags = {};
+          }
+        }
+
+        // =========================
+        // SECURITY RULES
+        // =========================
+        payload.security_rules = collectSecurityRules();
+
+        // =========================
+        // CLEAN NULL OPTIONALS
+        // =========================
+        Object.keys(payload).forEach((k) => {
+          if (
+            payload[k] === "" ||
+            payload[k] === null ||
+            payload[k] === undefined
+          ) {
+            delete payload[k];
+          }
+        });
+
+        log(
+          `Sending ${Object.keys(payload).length} variables to backend...`,
+          "info",
+        );
+
+        try {
+          const res = await fetch(`${url}/api/tfvars`, {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+            },
+            body: JSON.stringify(payload),
+          });
+
+          const data = await res.json();
+
+          if (!res.ok) {
+            throw new Error(data.error || "Failed save tfvars");
+          }
+
+          log("✓ terraform.tfvars.json generated.", "success");
+          showToast("tfvars saved!", "success");
+
+        } catch (err) {
+          log(`✗ ${err.message}`, "error");
+          showToast(err.message, "error");
+        }
+      }
+
+      // ── NAVIGATION ──
+      function goPage(id) {
+        document
+          .querySelectorAll(".page")
+          .forEach((p) => p.classList.remove("active"));
+        document
+          .querySelectorAll(".nav-item")
+          .forEach((n) => n.classList.remove("active"));
+        const pg = document.getElementById(`pg-${id}`);
+        if (pg) pg.classList.add("active");
+        document.querySelectorAll(".nav-item").forEach((n) => {
+          if (
+            n.getAttribute("onclick") &&
+            n.getAttribute("onclick").includes(`'${id}'`)
+          )
+            n.classList.add("active");
+        });
+      }
+
+      // ── ACCORDION ──
+      function toggleSection(btn) {
+        btn.classList.toggle("open");
+        const content = btn.nextElementSibling;
+        if (content && content.classList.contains("section-content")) {
+          content.classList.toggle("visible");
+        }
+      }
+
+      function addSecurityRule() {
+
+      const container = document.getElementById(
+        "security-rules-container"
+      );
+
+      const html = `
+        <div class="security-rule-card">
+
+          <div class="fields cols-2">
+
+            <div class="field">
+              <label>Rule Name</label>
+              <input type="text" class="sr-name" />
+            </div>
+
+            <div class="field">
+              <label>Priority</label>
+              <input type="number" class="sr-priority" />
+            </div>
+
+            <div class="field">
+              <label>Direction</label>
+              <select class="sr-direction">
+                <option value="Inbound">Inbound</option>
+                <option value="Outbound">Outbound</option>
+              </select>
+            </div>
+
+            <div class="field">
+              <label>Access</label>
+              <select class="sr-access">
+                <option value="Allow">Allow</option>
+                <option value="Deny">Deny</option>
+              </select>
+            </div>
+
+            <div class="field">
+              <label>Protocol</label>
+              <select class="sr-protocol">
+                <option value="Tcp">TCP</option>
+                <option value="Udp">UDP</option>
+                <option value="*">*</option>
+              </select>
+            </div>
+
+            <div class="field">
+              <label>Source Port</label>
+              <input type="text" class="sr-source-port" value="*" />
+            </div>
+
+            <div class="field">
+              <label>Destination Port</label>
+              <input type="text" class="sr-destination-port" />
+            </div>
+
+            <div class="field">
+              <label>Source Address Prefix</label>
+              <input type="text" class="sr-source-prefix" value="*" />
+            </div>
+
+            <div class="field">
+              <label>Destination Address Prefix</label>
+              <input type="text" class="sr-destination-prefix" value="*" />
+            </div>
+
+          </div>
+
+          <div style="margin-top:12px;">
+            <button
+              type="button"
+              class="btn btn-danger"
+              onclick="removeSecurityRule(this)"
+            >
+              Remove Rule
+            </button>
+          </div>
+
+        </div>
+      `;
+
+      container.insertAdjacentHTML("beforeend", html);
+    }
+
+    function removeSecurityRule(btn) {
+      btn.closest(".security-rule-card").remove();
+    }
+
+    function collectSecurityRules() {
+      const rules = [];
+
+      document.querySelectorAll(".security-rule-card").forEach((rule) => {
+
+        const get = (selector) => {
+          const el = rule.querySelector(selector);
+          return el ? el.value : "";
+        };
+
+        rules.push({
+          name: get(".sr-name"),
+          priority: Number(get(".sr-priority")) || 1000,
+          direction: get(".sr-direction"),
+          access: get(".sr-access"),
+          protocol: get(".sr-protocol"),
+          source_port_range: get(".sr-source-port"),
+          destination_port_range: get(".sr-destination-port"),
+          source_address_prefix: get(".sr-source-prefix"),
+          destination_address_prefix: get(".sr-destination-prefix"),
+        });
+
+      });
+
+      return rules;
+    }
+
+    function parseOptionalCheckbox(id, payload) {
+      const el = document.getElementById(id);
+      if (!el) return;
+
+      payload[id] = el.checked;
+    }
+    </script>
+  </body>
+</html>
